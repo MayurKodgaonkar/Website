@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mayur Kodgaonkar | Data Intelligence</title>
+    
+    <!-- Fonts: Inter (Tech/Clean) and Space Grotesk (Modern Headers) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+
+    <style>
+        /* --- 1. CORE VARIABLES & RESET --- */
+        :root {
+            --bg-dark: #030712; /* Almost black */
+            --bg-card: #111827; /* Dark gray */
+            --bg-card-hover: #1f2937;
+            --accent: #fbbf24; /* Amber Gold */
+            --accent-glow: rgba(251, 191, 36, 0.15);
+            --text-main: #f9fafb;
+            --text-muted: #9ca3af;
+            --border: rgba(255, 255, 255, 0.08);
+            --radius: 24px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-image: radial-gradient(circle at 50% 0%, #1e1b4b 0%, var(--bg-dark) 60%);
+        }
+
+        /* --- 2. BENTO GRID LAYOUT --- */
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-template-rows: repeat(4, minmax(180px, auto));
+            gap: 20px;
+            max-width: 1400px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        /* --- 3. CARD STYLING --- */
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 30px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card:hover {
+            border-color: rgba(251, 191, 36, 0.4);
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px -10px rgba(0,0,0,0.5);
+            background: var(--bg-card-hover);
+        }
+
+        /* Specific Grid Placements */
+        .hero-card { grid-column: span 2; grid-row: span 2; }
+        .stats-card { grid-column: span 1; grid-row: span 1; }
+        .stack-card { grid-column: span 1; grid-row: span 2; }
+        .exp-card { grid-column: span 2; grid-row: span 2; overflow-y: auto; }
+        .edu-card { grid-column: span 1; grid-row: span 1; }
+        .portfolio-card { grid-column: span 1; grid-row: span 2; }
+        .contact-card { grid-column: span 2; grid-row: span 1; }
+
+        /* --- 4. TYPOGRAPHY & ELEMENTS --- */
+        h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; line-height: 1.1; }
+        
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(251, 191, 36, 0.1);
+            color: var(--accent);
+            padding: 6px 12px;
+            border-radius: 100px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            border: 1px solid rgba(251, 191, 36, 0.2);
+        }
+        
+        .live-dot {
+            width: 8px; height: 8px; background: #22c55e; border-radius: 50%;
+            box-shadow: 0 0 10px #22c55e;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; }
+        }
+
+        /* Hero Specifics */
+        .hero-title { font-size: 2.8rem; margin-top: 20px; background: linear-gradient(to right, #fff, #9ca3af); -webkit-background-clip: text; -webkit-text-fill-color: transparent;}
+        .hero-desc { color: var(--text-muted); margin-top: 15px; font-size: 1.1rem; line-height: 1.6; }
+        .cta-btn {
+            margin-top: auto;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            background: var(--accent);
+            color: #000;
+            font-weight: 700;
+            padding: 16px 32px;
+            border-radius: 12px;
+            text-decoration: none;
+            transition: 0.3s;
+            font-family: 'Space Grotesk', sans-serif;
+        }
+        .cta-btn:hover { background: #fff; transform: scale(1.02); }
+
+        /* Stats Specifics */
+        .big-stat { font-size: 3.5rem; font-weight: 700; color: var(--text-main); }
+        .stat-label { color: var(--text-muted); font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; }
+
+        /* Tech Stack */
+        .tech-list { display: flex; flex-direction: column; gap: 15px; margin-top: 20px; }
+        .tech-item { 
+            display: flex; align-items: center; gap: 15px; 
+            padding: 12px; background: rgba(255,255,255,0.03); border-radius: 12px;
+        }
+        .tech-icon { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; color: var(--accent); background: rgba(251, 191, 36, 0.1); border-radius: 8px; }
+
+        /* Experience Timeline */
+        .timeline { display: flex; flex-direction: column; gap: 25px; margin-top: 20px; }
+        .job { padding-left: 20px; border-left: 2px solid var(--border); position: relative; }
+        .job::before { content: ''; width: 10px; height: 10px; background: var(--accent); position: absolute; left: -6px; top: 5px; border-radius: 50%; box-shadow: 0 0 10px var(--accent); }
+        .job-role { font-weight: 600; font-size: 1.1rem; color: #fff; }
+        .job-company { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 8px; display: block; }
+        .job-metric { font-size: 0.85rem; color: #cbd5e1; background: rgba(255,255,255,0.05); padding: 8px; border-radius: 6px; display: inline-block; margin-top: 5px; border-left: 3px solid var(--accent); }
+
+        /* Portfolio Lock */
+        .lock-overlay {
+            position: absolute; inset: 0; background: rgba(17, 24, 39, 0.8); backdrop-filter: blur(4px);
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            text-align: center; opacity: 0; transition: 0.3s;
+        }
+        .portfolio-card:hover .lock-overlay { opacity: 1; }
+        
+        /* Contact */
+        .social-links { display: flex; gap: 15px; margin-top: auto; }
+        .social-btn {
+            width: 50px; height: 50px; border-radius: 50%; border: 1px solid var(--border);
+            display: flex; align-items: center; justify-content: center; color: var(--text-muted);
+            text-decoration: none; transition: 0.3s;
+        }
+        .social-btn:hover { background: var(--text-main); color: #000; border-color: #fff; }
+
+        /* --- 5. RESPONSIVE --- */
+        @media (max-width: 1024px) {
+            .bento-grid { grid-template-columns: repeat(2, 1fr); }
+            .stack-card { grid-row: span 1; }
+            .portfolio-card { grid-row: span 1; }
+            .contact-card { grid-column: span 2; }
+        }
+
+        @media (max-width: 768px) {
+            body { display: block; padding: 10px; }
+            .bento-grid { grid-template-columns: 1fr; display: flex; flex-direction: column; }
+            .card { min-height: auto; }
+            .hero-title { font-size: 2.2rem; }
+            .hero-card, .exp-card, .contact-card { grid-column: span 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bento-grid">
+        
+        <!-- 1. HERO CARD -->
+        <div class="card hero-card">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                <div class="badge"><div class="live-dot"></div> AVAILABLE FOR WORK</div>
+                <div style="text-align: right;">
+                    <h3 style="font-size: 1rem; color: var(--text-muted);">Mayur Kodgaonkar</h3>
+                    <p style="font-size: 0.8rem; color: var(--accent);">Senior Data Analyst</p>
+                </div>
+            </div>
+            
+            <h1 class="hero-title">Revealing insights that inspire action.</h1>
+            <p class="hero-desc">I don't just query data; I build the automated engines that drive ₹4,300 Cr business decisions. Specialized in Supply Chain & Sales Analytics.</p>
+            
+            <a href="https://drive.google.com/file/d/1-VS89Zqf6ZtfO2_Y8Um25M4CKsHK0M-L/view?usp=drivesdk" target="_blank" class="cta-btn">
+                <i class="fa-solid fa-download"></i> Download Resume
+            </a>
+        </div>
+
+        <!-- 2. STATS CARD 1 -->
+        <div class="card stats-card">
+            <i class="fa-solid fa-chart-pie" style="font-size: 2rem; color: var(--accent); margin-bottom: 15px;"></i>
+            <div class="big-stat counter" data-target="35">0</div>
+            <div class="stat-label">Dashboards Built</div>
+        </div>
+
+        <!-- 3. STATS CARD 2 -->
+        <div class="card stats-card">
+            <i class="fa-solid fa-hourglass-half" style="font-size: 2rem; color: var(--accent); margin-bottom: 15px;"></i>
+            <div class="big-stat counter" data-target="7">0</div>
+            <div class="stat-label">Years Experience</div>
+        </div>
+
+        <!-- 4. TECH STACK (Tall Card) -->
+        <div class="card stack-card">
+            <h3>Tech Stack</h3>
+            <div class="tech-list">
+                <div class="tech-item">
+                    <div class="tech-icon"><i class="fa-solid fa-chart-simple"></i></div>
+                    <div>
+                        <div style="font-weight: 600;">Power BI</div>
+                        <div style="font-size: 0.8rem; color: var(--text-muted);">DAX, Modeling</div>
+                    </div>
+                </div>
+                <div class="tech-item">
+                    <div class="tech-icon"><i class="fa-solid fa-database"></i></div>
+                    <div>
+                        <div style="font-weight: 600;">SQL</div>
+                        <div style="font-size: 0.8rem; color: var(--text-muted);">Advanced Querying</div>
+                    </div>
+                </div>
+                <div class="tech-item">
+                    <div class="tech-icon"><i class="fa-brands fa-python"></i></div>
+                    <div>
+                        <div style="font-weight: 600;">Python</div>
+                        <div style="font-size: 0.8rem; color: var(--text-muted);">Pandas, Seaborn</div>
+                    </div>
+                </div>
+                <div class="tech-item">
+                    <div class="tech-icon"><i class="fa-solid fa-server"></i></div>
+                    <div>
+                        <div style="font-weight: 600;">Azure</div>
+                        <div style="font-size: 0.8rem; color: var(--text-muted);">ADF, Databricks</div>
+                    </div>
+                </div>
+                <div class="tech-item">
+                    <div class="tech-icon"><i class="fa-solid fa-file-excel"></i></div>
+                    <div>
+                        <div style="font-weight: 600;">SAP & Excel</div>
+                        <div style="font-size: 0.8rem; color: var(--text-muted);">VBA Automation</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. EXPERIENCE CARD (Wide) -->
+        <div class="card exp-card">
+            <h3>Professional Journey</h3>
+            <div class="timeline">
+                
+                <div class="job">
+                    <div class="job-role">Senior Data Analyst</div>
+                    <span class="job-company">Finolex Industries • 2025 - Present</span>
+                    <p style="font-size: 0.9rem; color: var(--text-muted);">Managing executive dashboards for ₹4,300 Cr business scope and leading Azure data modeling.</p>
+                </div>
+
+                <div class="job">
+                    <div class="job-role">Sales Operations Analyst</div>
+                    <span class="job-company">Asian Paints • 2021 - 2025</span>
+                    <div class="job-metric">Reduced report prep time by 70% via automation</div>
+                    <div class="job-metric" style="margin-top: 5px;">Recognized 7x with ROTS Award</div>
+                </div>
+
+                <div class="job">
+                    <div class="job-role">Marketing Analyst</div>
+                    <span class="job-company">Vikram Tea Processors • 2018 - 2021</span>
+                    <p style="font-size: 0.9rem; color: var(--text-muted);">Standardized MIS for 25+ sales members. Tracked ROI on BTL activities.</p>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- 6. PORTFOLIO (Locked/Teaser) -->
+        <div class="card portfolio-card">
+            <h3>Case Studies</h3>
+            <div style="margin-top: 20px; filter: blur(2px);">
+                <div style="background: rgba(255,255,255,0.05); height: 100px; border-radius: 12px; margin-bottom: 10px;"></div>
+                <div style="background: rgba(255,255,255,0.05); height: 100px; border-radius: 12px;"></div>
+            </div>
+            
+            <div class="lock-overlay">
+                <i class="fa-solid fa-lock" style="font-size: 2rem; color: var(--accent); margin-bottom: 10px;"></i>
+                <div style="font-weight: 700;">Compiling Data</div>
+                <div style="font-size: 0.8rem;">Interactive Dashboards Coming Soon</div>
+            </div>
+        </div>
+
+        <!-- 7. EDUCATION -->
+        <div class="card edu-card">
+            <h3>Education</h3>
+            <div style="margin-top: 15px;">
+                <div style="font-weight: 600;">BA - Sociology</div>
+                <div style="font-size: 0.85rem; color: var(--text-muted);">Dr. BAMU • 2017</div>
+                <div style="margin-top: 10px; font-weight: 600;">Certifications</div>
+                <div style="font-size: 0.85rem; color: var(--accent);">Advanced SQL Querying</div>
+            </div>
+        </div>
+
+        <!-- 8. CONTACT -->
+        <div class="card contact-card" style="flex-direction: row; align-items: center; justify-content: space-between;">
+            <div>
+                <h3>Let's Collaborate</h3>
+                <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 5px;">Open for Data Analyst roles.</p>
+            </div>
+            <div class="social-links">
+                <a href="mailto:mayurk787@gmail.com" class="social-btn"><i class="fa-solid fa-envelope"></i></a>
+                <a href="https://www.linkedin.com/in/mayursk" target="_blank" class="social-btn"><i class="fa-brands fa-linkedin"></i></a>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- JAVASCRIPT FOR ANIMATIONS -->
+    <script>
+        // Number Counter Animation
+        const counters = document.querySelectorAll('.counter');
+        const speed = 200;
+
+        counters.forEach(counter => {
+            const updateCount = () => {
+                const target = +counter.getAttribute('data-target');
+                const count = +counter.innerText;
+                const inc = target / speed;
+
+                if (count < target) {
+                    counter.innerText = Math.ceil(count + inc);
+                    setTimeout(updateCount, 20);
+                } else {
+                    counter.innerText = target + "+";
+                }
+            };
+            updateCount();
+        });
+
+        // Hover Effect for Cards (Subtle Tilt)
+        const cards = document.querySelectorAll('.card');
+        cards.forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                card.style.setProperty('--x', `${x}px`);
+                card.style.setProperty('--y', `${y}px`);
+            });
+        });
+    </script>
+</body>
+</html>
