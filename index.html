@@ -1,364 +1,508 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mayur Kodgaonkar | Data Intelligence</title>
-    
-    <!-- Fonts: Inter (Tech/Clean) and Space Grotesk (Modern Headers) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
-    
-    <!-- Icons -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+import React, { useState, useEffect, useRef } from 'react';
+import { 
+  ArrowRight, 
+  Download, 
+  Mail, 
+  Linkedin, 
+  Database, 
+  BarChart3, 
+  LineChart, 
+  Layers, 
+  Server, 
+  FileSpreadsheet,
+  Briefcase,
+  GraduationCap,
+  Award,
+  ExternalLink,
+  ChevronDown
+} from 'lucide-react';
 
-    <style>
-        /* --- 1. CORE VARIABLES & RESET --- */
-        :root {
-            --bg-dark: #030712; /* Almost black */
-            --bg-card: #111827; /* Dark gray */
-            --bg-card-hover: #1f2937;
-            --accent: #fbbf24; /* Amber Gold */
-            --accent-glow: rgba(251, 191, 36, 0.15);
-            --text-main: #f9fafb;
-            --text-muted: #9ca3af;
-            --border: rgba(255, 255, 255, 0.08);
-            --radius: 24px;
+// --- DATA SOURCE ---
+const PROFILE = {
+  name: "Mayur Kodgaonkar",
+  role: "Senior Data Analyst",
+  tagline: "Revealing insights that inspire action.",
+  bio: "I don't just query data; I build the automated engines that drive ₹4,300 Cr business decisions. Specialized in Sales, Supply Chain, and Operational Analytics.",
+  email: "mayurk787@gmail.com",
+  linkedin: "https://www.linkedin.com/in/mayursk",
+  resumeLink: "https://drive.google.com/file/d/1-VS89Zqf6ZtfO2_Y8Um25M4CKsHK0M-L/view?usp=drivesdk",
+  stats: [
+    { label: "Years Exp", value: "7+" },
+    { label: "Dashboards", value: "35+" },
+    { label: "Business Scope", value: "₹4.3k Cr" },
+    { label: "Efficiency Gain", value: "70%" },
+  ],
+  skills: [
+    { name: "Power BI", icon: BarChart3, desc: "DAX, Modeling" },
+    { name: "SQL", icon: Database, desc: "Advanced Querying" },
+    { name: "Python", icon: Layers, desc: "Pandas, Seaborn" },
+    { name: "Azure", icon: Server, desc: "ADF, Databricks" },
+    { name: "Excel", icon: FileSpreadsheet, desc: "VBA Automation" },
+    { name: "SAP", icon: Layers, desc: "BW / S4 HANA" },
+  ],
+  experience: [
+    {
+      company: "Finolex Industries Ltd.",
+      role: "Senior Data Analyst",
+      period: "Apr 2025 - Present",
+      desc: "Managing executive dashboards for senior leadership covering a ₹4,300 Cr ($515M) business scope. Translating business needs into ETL Data Models on Azure Databricks.",
+      tags: ["Azure", "Power BI", "Executive Reporting"]
+    },
+    {
+      company: "Asian Paints Ltd.",
+      role: "Sales Operations Analyst",
+      period: "Mar 2021 - Apr 2025",
+      desc: "Crafted 35+ comprehensive dashboards. Automated reporting using SAP BW & VBA, reducing prep time by 70%. Recognized 7 times with ROTS awards.",
+      tags: ["SAP BW", "VBA", "Sales Ops"]
+    },
+    {
+      company: "Vikram Tea Processors",
+      role: "Marketing Analyst",
+      period: "Sep 2018 - Feb 2021",
+      desc: "Established standardized MIS for 25+ sales promotion members. Designed advanced Excel systems to track Marketing ROI.",
+      tags: ["Excel", "MIS", "Marketing ROI"]
+    }
+  ],
+  projects: [
+    {
+      title: "Executive Sales Dashboard",
+      category: "Power BI",
+      desc: "A centralized view of sales performance across 10 warehouses, featuring clustering analysis for high-value segments."
+    },
+    {
+      title: "Supply Chain Optimization",
+      category: "Operations",
+      desc: "Reduced Order Cycle Time (OCT) by 15% through a custom KPI tracker integrated with SAP S/4HANA data."
+    },
+    {
+      title: "Automated Reporting Engine",
+      category: "Automation",
+      desc: "VBA & Power Query solution that reduced daily report preparation time by 70% (saving 3 hours/day)."
+    }
+  ]
+};
+
+// --- GLOBAL STYLES FOR ANIMATIONS ---
+const GlobalStyles = () => (
+  <style>{`
+    @keyframes ripple-effect {
+      0% { transform: scale(0); opacity: 0.5; }
+      100% { transform: scale(4); opacity: 0; }
+    }
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(251, 191, 36, 0.4); /* Amber ripple */
+      transform: scale(0);
+      animation: ripple-effect 0.6s linear forwards;
+      pointer-events: none;
+      width: 100px;
+      height: 100px;
+      margin-left: -50px;
+      margin-top: -50px;
+      z-index: 9999;
+    }
+    @keyframes spin-slow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .animate-spin-slow {
+      animation: spin-slow 4s linear infinite;
+    }
+    .scrollbar-hide::-webkit-scrollbar {
+        display: none;
+    }
+    .scrollbar-hide {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+  `}</style>
+);
+
+// --- RIPPLE MANAGER ---
+const RippleManager = () => {
+  useEffect(() => {
+    const handleGlobalClick = (e: MouseEvent) => {
+      const ripple = document.createElement('div');
+      ripple.classList.add('ripple');
+      ripple.style.left = `${e.clientX}px`;
+      ripple.style.top = `${e.clientY}px`;
+      document.body.appendChild(ripple);
+
+      setTimeout(() => {
+        ripple.remove();
+      }, 600);
+    };
+
+    window.addEventListener('click', handleGlobalClick);
+    return () => window.removeEventListener('click', handleGlobalClick);
+  }, []);
+
+  return null;
+};
+
+// --- SETUP OVERLAY ---
+const SetupOverlay = ({ onComplete }: { onComplete: () => void }) => {
+  const [progress, setProgress] = useState(0);
+  const [messageIndex, setMessageIndex] = useState(0);
+  const [isComplete, setIsComplete] = useState(false);
+  const [isFadingOut, setIsFadingOut] = useState(false);
+
+  const messages = [
+    "Compiling Career Data...",
+    "Aligning Skills with Business Impact...",
+    "Filtering out 'Boring Resume' noise...",
+    "Data Cleaned. Insights Ready."
+  ];
+
+  // Progress Bar Animation
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setProgress((prev) => {
+        if (prev >= 100) {
+          clearInterval(timer);
+          setIsComplete(true);
+          return 100;
         }
+        // Slower increment
+        const increment = Math.random() * 1 + 0.5;
+        return Math.min(prev + increment, 100);
+      });
+    }, 80); 
 
-        * { margin: 0; padding: 0; box-sizing: border-box; }
+    return () => clearInterval(timer);
+  }, []);
 
-        body {
-            background-color: var(--bg-dark);
-            color: var(--text-main);
-            font-family: 'Inter', sans-serif;
-            min-height: 100vh;
-            padding: 20px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            background-image: radial-gradient(circle at 50% 0%, #1e1b4b 0%, var(--bg-dark) 60%);
-        }
+  // Cycle messages based on progress
+  useEffect(() => {
+    if (progress < 30) setMessageIndex(0);
+    else if (progress < 60) setMessageIndex(1);
+    else if (progress < 90) setMessageIndex(2);
+    else setMessageIndex(3);
+  }, [progress]);
 
-        /* --- 2. BENTO GRID LAYOUT --- */
-        .bento-grid {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            grid-template-rows: repeat(4, minmax(180px, auto));
-            gap: 20px;
-            max-width: 1400px;
-            width: 100%;
-            margin: 0 auto;
-        }
+  const handleProceed = () => {
+    setIsFadingOut(true);
+    setTimeout(onComplete, 700); 
+  };
 
-        /* --- 3. CARD STYLING --- */
-        .card {
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            padding: 30px;
-            position: relative;
-            overflow: hidden;
-            transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
-            display: flex;
-            flex-direction: column;
-        }
+  return (
+    <div 
+      className={`fixed inset-0 z-50 flex items-center justify-center bg-black transition-opacity duration-700 ${isFadingOut ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}
+    >
+      {/* Background Grid Pattern */}
+      <div className="absolute inset-0 z-0 opacity-20" style={{ backgroundImage: `radial-gradient(circle at 2px 2px, rgba(255,255,255,0.15) 1px, transparent 0)`, backgroundSize: '40px 40px' }}></div>
 
-        .card:hover {
-            border-color: rgba(251, 191, 36, 0.4);
-            transform: translateY(-4px);
-            box-shadow: 0 20px 40px -10px rgba(0,0,0,0.5);
-            background: var(--bg-card-hover);
-        }
-
-        /* Specific Grid Placements */
-        .hero-card { grid-column: span 2; grid-row: span 2; }
-        .stats-card { grid-column: span 1; grid-row: span 1; }
-        .stack-card { grid-column: span 1; grid-row: span 2; }
-        .exp-card { grid-column: span 2; grid-row: span 2; overflow-y: auto; }
-        .edu-card { grid-column: span 1; grid-row: span 1; }
-        .portfolio-card { grid-column: span 1; grid-row: span 2; }
-        .contact-card { grid-column: span 2; grid-row: span 1; }
-
-        /* --- 4. TYPOGRAPHY & ELEMENTS --- */
-        h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; line-height: 1.1; }
+      {/* Blurred Card Container */}
+      <div className="relative z-10 w-full max-w-lg mx-4 p-8 rounded-2xl bg-neutral-900/60 backdrop-blur-xl border border-white/10 shadow-2xl flex flex-col items-center text-center">
         
-        .badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            background: rgba(251, 191, 36, 0.1);
-            color: var(--accent);
-            padding: 6px 12px;
-            border-radius: 100px;
-            font-size: 0.8rem;
-            font-weight: 600;
-            border: 1px solid rgba(251, 191, 36, 0.2);
-        }
-        
-        .live-dot {
-            width: 8px; height: 8px; background: #22c55e; border-radius: 50%;
-            box-shadow: 0 0 10px #22c55e;
-            animation: pulse 2s infinite;
-        }
-
-        @keyframes pulse {
-            0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; }
-        }
-
-        /* Hero Specifics */
-        .hero-title { font-size: 2.8rem; margin-top: 20px; background: linear-gradient(to right, #fff, #9ca3af); -webkit-background-clip: text; -webkit-text-fill-color: transparent;}
-        .hero-desc { color: var(--text-muted); margin-top: 15px; font-size: 1.1rem; line-height: 1.6; }
-        .cta-btn {
-            margin-top: auto;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            background: var(--accent);
-            color: #000;
-            font-weight: 700;
-            padding: 16px 32px;
-            border-radius: 12px;
-            text-decoration: none;
-            transition: 0.3s;
-            font-family: 'Space Grotesk', sans-serif;
-        }
-        .cta-btn:hover { background: #fff; transform: scale(1.02); }
-
-        /* Stats Specifics */
-        .big-stat { font-size: 3.5rem; font-weight: 700; color: var(--text-main); }
-        .stat-label { color: var(--text-muted); font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; }
-
-        /* Tech Stack */
-        .tech-list { display: flex; flex-direction: column; gap: 15px; margin-top: 20px; }
-        .tech-item { 
-            display: flex; align-items: center; gap: 15px; 
-            padding: 12px; background: rgba(255,255,255,0.03); border-radius: 12px;
-        }
-        .tech-icon { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; color: var(--accent); background: rgba(251, 191, 36, 0.1); border-radius: 8px; }
-
-        /* Experience Timeline */
-        .timeline { display: flex; flex-direction: column; gap: 25px; margin-top: 20px; }
-        .job { padding-left: 20px; border-left: 2px solid var(--border); position: relative; }
-        .job::before { content: ''; width: 10px; height: 10px; background: var(--accent); position: absolute; left: -6px; top: 5px; border-radius: 50%; box-shadow: 0 0 10px var(--accent); }
-        .job-role { font-weight: 600; font-size: 1.1rem; color: #fff; }
-        .job-company { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 8px; display: block; }
-        .job-metric { font-size: 0.85rem; color: #cbd5e1; background: rgba(255,255,255,0.05); padding: 8px; border-radius: 6px; display: inline-block; margin-top: 5px; border-left: 3px solid var(--accent); }
-
-        /* Portfolio Lock */
-        .lock-overlay {
-            position: absolute; inset: 0; background: rgba(17, 24, 39, 0.8); backdrop-filter: blur(4px);
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-            text-align: center; opacity: 0; transition: 0.3s;
-        }
-        .portfolio-card:hover .lock-overlay { opacity: 1; }
-        
-        /* Contact */
-        .social-links { display: flex; gap: 15px; margin-top: auto; }
-        .social-btn {
-            width: 50px; height: 50px; border-radius: 50%; border: 1px solid var(--border);
-            display: flex; align-items: center; justify-content: center; color: var(--text-muted);
-            text-decoration: none; transition: 0.3s;
-        }
-        .social-btn:hover { background: var(--text-main); color: #000; border-color: #fff; }
-
-        /* --- 5. RESPONSIVE --- */
-        @media (max-width: 1024px) {
-            .bento-grid { grid-template-columns: repeat(2, 1fr); }
-            .stack-card { grid-row: span 1; }
-            .portfolio-card { grid-row: span 1; }
-            .contact-card { grid-column: span 2; }
-        }
-
-        @media (max-width: 768px) {
-            body { display: block; padding: 10px; }
-            .bento-grid { grid-template-columns: 1fr; display: flex; flex-direction: column; }
-            .card { min-height: auto; }
-            .hero-title { font-size: 2.2rem; }
-            .hero-card, .exp-card, .contact-card { grid-column: span 1; }
-        }
-    </style>
-</head>
-<body>
-
-    <div class="bento-grid">
-        
-        <!-- 1. HERO CARD -->
-        <div class="card hero-card">
-            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
-                <div class="badge"><div class="live-dot"></div> AVAILABLE FOR WORK</div>
-                <div style="text-align: right;">
-                    <h3 style="font-size: 1rem; color: var(--text-muted);">Mayur Kodgaonkar</h3>
-                    <p style="font-size: 0.8rem; color: var(--accent);">Senior Data Analyst</p>
-                </div>
-            </div>
-            
-            <h1 class="hero-title">Revealing insights that inspire action.</h1>
-            <p class="hero-desc">I don't just query data; I build the automated engines that drive ₹4,300 Cr business decisions. Specialized in Supply Chain & Sales Analytics.</p>
-            
-            <a href="https://drive.google.com/file/d/1-VS89Zqf6ZtfO2_Y8Um25M4CKsHK0M-L/view?usp=drivesdk" target="_blank" class="cta-btn">
-                <i class="fa-solid fa-download"></i> Download Resume
-            </a>
+        {/* Animated Text Messages */}
+        <div className="relative h-20 w-full mb-6 flex items-center justify-center">
+          {messages.map((msg, idx) => (
+            <h1 
+              key={idx}
+              className={`absolute w-full text-xl md:text-2xl font-bold text-white transition-all duration-700 transform ${
+                messageIndex === idx 
+                  ? 'opacity-100 translate-y-0 scale-100' 
+                  : messageIndex > idx 
+                    ? 'opacity-0 -translate-y-4 scale-95' 
+                    : 'opacity-0 translate-y-4 scale-95'
+              }`}
+            >
+              {msg}
+            </h1>
+          ))}
         </div>
 
-        <!-- 2. STATS CARD 1 -->
-        <div class="card stats-card">
-            <i class="fa-solid fa-chart-pie" style="font-size: 2rem; color: var(--accent); margin-bottom: 15px;"></i>
-            <div class="big-stat counter" data-target="35">0</div>
-            <div class="stat-label">Dashboards Built</div>
-        </div>
-
-        <!-- 3. STATS CARD 2 -->
-        <div class="card stats-card">
-            <i class="fa-solid fa-hourglass-half" style="font-size: 2rem; color: var(--accent); margin-bottom: 15px;"></i>
-            <div class="big-stat counter" data-target="7">0</div>
-            <div class="stat-label">Years Experience</div>
-        </div>
-
-        <!-- 4. TECH STACK (Tall Card) -->
-        <div class="card stack-card">
-            <h3>Tech Stack</h3>
-            <div class="tech-list">
-                <div class="tech-item">
-                    <div class="tech-icon"><i class="fa-solid fa-chart-simple"></i></div>
-                    <div>
-                        <div style="font-weight: 600;">Power BI</div>
-                        <div style="font-size: 0.8rem; color: var(--text-muted);">DAX, Modeling</div>
-                    </div>
-                </div>
-                <div class="tech-item">
-                    <div class="tech-icon"><i class="fa-solid fa-database"></i></div>
-                    <div>
-                        <div style="font-weight: 600;">SQL</div>
-                        <div style="font-size: 0.8rem; color: var(--text-muted);">Advanced Querying</div>
-                    </div>
-                </div>
-                <div class="tech-item">
-                    <div class="tech-icon"><i class="fa-brands fa-python"></i></div>
-                    <div>
-                        <div style="font-weight: 600;">Python</div>
-                        <div style="font-size: 0.8rem; color: var(--text-muted);">Pandas, Seaborn</div>
-                    </div>
-                </div>
-                <div class="tech-item">
-                    <div class="tech-icon"><i class="fa-solid fa-server"></i></div>
-                    <div>
-                        <div style="font-weight: 600;">Azure</div>
-                        <div style="font-size: 0.8rem; color: var(--text-muted);">ADF, Databricks</div>
-                    </div>
-                </div>
-                <div class="tech-item">
-                    <div class="tech-icon"><i class="fa-solid fa-file-excel"></i></div>
-                    <div>
-                        <div style="font-weight: 600;">SAP & Excel</div>
-                        <div style="font-size: 0.8rem; color: var(--text-muted);">VBA Automation</div>
-                    </div>
-                </div>
+        {/* Progress Bar or Button */}
+        {!isComplete ? (
+          <div className="w-full">
+            <div className="h-1.5 w-full bg-neutral-800 rounded-full overflow-hidden mb-2">
+              <div 
+                className="h-full bg-amber-500 shadow-[0_0_15px_rgba(245,158,11,0.5)] transition-all duration-100 ease-out"
+                style={{ width: `${progress}%` }}
+              />
             </div>
-        </div>
-
-        <!-- 5. EXPERIENCE CARD (Wide) -->
-        <div class="card exp-card">
-            <h3>Professional Journey</h3>
-            <div class="timeline">
-                
-                <div class="job">
-                    <div class="job-role">Senior Data Analyst</div>
-                    <span class="job-company">Finolex Industries • 2025 - Present</span>
-                    <p style="font-size: 0.9rem; color: var(--text-muted);">Managing executive dashboards for ₹4,300 Cr business scope and leading Azure data modeling.</p>
-                </div>
-
-                <div class="job">
-                    <div class="job-role">Sales Operations Analyst</div>
-                    <span class="job-company">Asian Paints • 2021 - 2025</span>
-                    <div class="job-metric">Reduced report prep time by 70% via automation</div>
-                    <div class="job-metric" style="margin-top: 5px;">Recognized 7x with ROTS Award</div>
-                </div>
-
-                <div class="job">
-                    <div class="job-role">Marketing Analyst</div>
-                    <span class="job-company">Vikram Tea Processors • 2018 - 2021</span>
-                    <p style="font-size: 0.9rem; color: var(--text-muted);">Standardized MIS for 25+ sales members. Tracked ROI on BTL activities.</p>
-                </div>
-
+            <div className="flex justify-between text-xs text-neutral-500 font-mono mt-2">
+              <span>LOADING ASSETS</span>
+              <span>{Math.round(progress)}%</span>
             </div>
-        </div>
-
-        <!-- 6. PORTFOLIO (Locked/Teaser) -->
-        <div class="card portfolio-card">
-            <h3>Case Studies</h3>
-            <div style="margin-top: 20px; filter: blur(2px);">
-                <div style="background: rgba(255,255,255,0.05); height: 100px; border-radius: 12px; margin-bottom: 10px;"></div>
-                <div style="background: rgba(255,255,255,0.05); height: 100px; border-radius: 12px;"></div>
-            </div>
-            
-            <div class="lock-overlay">
-                <i class="fa-solid fa-lock" style="font-size: 2rem; color: var(--accent); margin-bottom: 10px;"></i>
-                <div style="font-weight: 700;">Compiling Data</div>
-                <div style="font-size: 0.8rem;">Interactive Dashboards Coming Soon</div>
-            </div>
-        </div>
-
-        <!-- 7. EDUCATION -->
-        <div class="card edu-card">
-            <h3>Education</h3>
-            <div style="margin-top: 15px;">
-                <div style="font-weight: 600;">BA - Sociology</div>
-                <div style="font-size: 0.85rem; color: var(--text-muted);">Dr. BAMU • 2017</div>
-                <div style="margin-top: 10px; font-weight: 600;">Certifications</div>
-                <div style="font-size: 0.85rem; color: var(--accent);">Advanced SQL Querying</div>
-            </div>
-        </div>
-
-        <!-- 8. CONTACT -->
-        <div class="card contact-card" style="flex-direction: row; align-items: center; justify-content: space-between;">
-            <div>
-                <h3>Let's Collaborate</h3>
-                <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 5px;">Open for Data Analyst roles.</p>
-            </div>
-            <div class="social-links">
-                <a href="mailto:mayurk787@gmail.com" class="social-btn"><i class="fa-solid fa-envelope"></i></a>
-                <a href="https://www.linkedin.com/in/mayursk" target="_blank" class="social-btn"><i class="fa-brands fa-linkedin"></i></a>
-            </div>
-        </div>
-
+          </div>
+        ) : (
+          <button 
+            onClick={handleProceed}
+            className="group relative px-8 py-3 bg-amber-500 text-black font-bold rounded-lg overflow-hidden transition-transform hover:scale-105 active:scale-95 shadow-[0_0_20px_rgba(245,158,11,0.4)] animate-in fade-in zoom-in duration-900"
+          >
+            <span className="relative z-10 flex items-center gap-2">
+              Click to proceed <ArrowRight size={18} />
+            </span>
+            <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300" />
+          </button>
+        )}
+      </div>
     </div>
+  );
+};
 
-    <!-- JAVASCRIPT FOR ANIMATIONS -->
-    <script>
-        // Number Counter Animation
-        const counters = document.querySelectorAll('.counter');
-        const speed = 200;
+// --- COMPONENT: MAGIC CARD (Moving Border) ---
+const MagicCard = ({ children, className = "" }: { children: React.ReactNode, className?: string }) => {
+  return (
+    <div className={`relative overflow-hidden rounded-2xl p-[1px] ${className} group`}>
+      {/* Moving Gradient Border - Spinning Layer */}
+      <div className="absolute inset-[-1000%] animate-spin-slow bg-[conic-gradient(from_90deg_at_50%_50%,#0000_0%,#d97706_50%,#fbbf24_100%)] opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+      
+      {/* Always visible dim border for fallback */}
+      <div className="absolute inset-[-1000%] animate-spin-slow bg-[conic-gradient(from_90deg_at_50%_50%,#0000_0%,#404040_50%,#737373_100%)] opacity-100 group-hover:opacity-0 transition-opacity duration-500" />
 
-        counters.forEach(counter => {
-            const updateCount = () => {
-                const target = +counter.getAttribute('data-target');
-                const count = +counter.innerText;
-                const inc = target / speed;
+      {/* Content Container (Masks the center) */}
+      <div className="relative h-full w-full rounded-2xl bg-neutral-900 p-6 flex flex-col items-center justify-center">
+        {children}
+      </div>
+    </div>
+  );
+};
 
-                if (count < target) {
-                    counter.innerText = Math.ceil(count + inc);
-                    setTimeout(updateCount, 20);
-                } else {
-                    counter.innerText = target + "+";
-                }
-            };
-            updateCount();
-        });
+// --- EXISTING COMPONENTS ---
+const SpotlightCard = ({ children, className = "", onClick }: { children: React.ReactNode, className?: string, onClick?: () => void }) => {
+  const divRef = useRef<HTMLDivElement>(null);
+  const [position, setPosition] = useState({ x: 0, y: 0 });
+  const [opacity, setOpacity] = useState(0);
 
-        // Hover Effect for Cards (Subtle Tilt)
-        const cards = document.querySelectorAll('.card');
-        cards.forEach(card => {
-            card.addEventListener('mousemove', (e) => {
-                const rect = card.getBoundingClientRect();
-                const x = e.clientX - rect.left;
-                const y = e.clientY - rect.top;
-                card.style.setProperty('--x', `${x}px`);
-                card.style.setProperty('--y', `${y}px`);
-            });
-        });
-    </script>
-</body>
-</html>
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!divRef.current) return;
+    const div = divRef.current;
+    const rect = div.getBoundingClientRect();
+    setPosition({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+  };
+
+  return (
+    <div
+      ref={divRef}
+      onMouseMove={handleMouseMove}
+      onMouseEnter={() => setOpacity(1)}
+      onMouseLeave={() => setOpacity(0)}
+      onClick={onClick}
+      className={`relative overflow-hidden rounded-2xl border border-neutral-800 bg-neutral-900/50 p-8 duration-300 hover:border-amber-500/50 ${className}`}
+    >
+      <div
+        className="pointer-events-none absolute -inset-px opacity-0 transition duration-300"
+        style={{
+          opacity,
+          background: `radial-gradient(600px circle at ${position.x}px ${position.y}px, rgba(251, 191, 36, 0.1), transparent 40%)`,
+        }}
+      />
+      <div className="relative z-10 h-full flex flex-col">{children}</div>
+    </div>
+  );
+};
+
+const SectionHeader = ({ title, subtitle }: { title: string, subtitle: string }) => (
+  <div className="mb-8">
+    <span className="mb-2 block text-xs font-bold uppercase tracking-widest text-amber-500">{subtitle}</span>
+    <h2 className="text-3xl font-bold text-neutral-100">{title}</h2>
+  </div>
+);
+
+// --- MAIN APP ---
+export default function Portfolio() {
+  const [activeExp, setActiveExp] = useState<number | null>(null);
+  const [appReady, setAppReady] = useState(false);
+
+  return (
+    <div className="min-h-screen bg-[#050505] text-neutral-200 selection:bg-amber-500/30 font-sans overflow-hidden">
+      <GlobalStyles />
+      <RippleManager />
+
+      {/* Setup Overlay */}
+      {!appReady && <SetupOverlay onComplete={() => setAppReady(true)} />}
+
+      {/* Main Content */}
+      <div className={`transition-opacity duration-1000 ${appReady ? 'opacity-100' : 'opacity-0'}`}>
+        
+        {/* Background Noise */}
+        <div className="fixed inset-0 z-0 opacity-[0.03] pointer-events-none" style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='1'/%3E%3C/svg%3E")` }}></div>
+
+        <div className="relative z-10 mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+          
+          {/* --- HERO SECTION --- */}
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
+            
+            <SpotlightCard className="md:col-span-2 md:row-span-2 flex justify-between min-h-[300px]">
+              <div>
+                <div className="flex items-center gap-2 mb-6">
+                  <span className="relative flex h-2 w-2">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
+                  </span>
+                  <span className="text-xs font-medium text-neutral-400 uppercase tracking-wider">Available for work</span>
+                </div>
+                
+                <h1 className="text-4xl md:text-5xl font-bold leading-tight tracking-tight text-white mb-4">
+                  Revealing insights<br />that <span className="text-amber-500">inspire action.</span>
+                </h1>
+                
+                <p className="text-neutral-400 max-w-md leading-relaxed mb-8">
+                  Senior Data Analyst specializing in Sales & Supply Chain Analytics. 
+                  Driving <strong className="text-neutral-200">₹4,300 Cr</strong> business decisions with automated engines.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap gap-3 mt-auto">
+                <a 
+                  href={PROFILE.resumeLink} 
+                  target="_blank" 
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 rounded-lg bg-amber-500 px-5 py-2.5 text-sm font-semibold text-black transition hover:bg-amber-400 hover:scale-[1.02]"
+                >
+                  <Download size={16} /> Resume
+                </a>
+                <a 
+                  href={`mailto:${PROFILE.email}`}
+                  className="inline-flex items-center gap-2 rounded-lg border border-neutral-700 bg-neutral-800 px-5 py-2.5 text-sm font-medium text-neutral-200 transition hover:bg-neutral-700"
+                >
+                  <Mail size={16} /> Contact
+                </a>
+              </div>
+            </SpotlightCard>
+
+            {/* UPDATED STATS CARDS WITH MAGIC BORDER ANIMATION */}
+            {PROFILE.stats.map((stat, idx) => (
+              <MagicCard key={idx} className="flex items-center justify-center text-center">
+                 <div>
+                   <div className="text-4xl font-bold text-neutral-100 mb-1">{stat.value}</div>
+                   <div className="text-xs uppercase tracking-widest text-neutral-500 font-medium">{stat.label}</div>
+                 </div>
+              </MagicCard>
+            ))}
+
+             <SpotlightCard className="md:col-span-1 flex flex-col justify-center items-center gap-4">
+                <div className="text-center">
+                  <div className="mb-2 text-sm text-neutral-400">Let's Connect</div>
+                  <div className="flex gap-3 justify-center">
+                    <a href={PROFILE.linkedin} target="_blank" rel="noreferrer" className="p-3 bg-neutral-800 rounded-full hover:text-amber-500 transition border border-neutral-700">
+                      <Linkedin size={20} />
+                    </a>
+                    <a href={`mailto:${PROFILE.email}`} className="p-3 bg-neutral-800 rounded-full hover:text-amber-500 transition border border-neutral-700">
+                      <Mail size={20} />
+                    </a>
+                  </div>
+                </div>
+             </SpotlightCard>
+             
+             <SpotlightCard className="md:col-span-1 md:row-span-2">
+               <div className="h-full flex flex-col">
+                 <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+                   <Database size={18} className="text-amber-500"/> Tech Stack
+                 </h3>
+                 <div className="space-y-3 flex-1 overflow-y-auto pr-2 scrollbar-hide">
+                   {PROFILE.skills.map((skill, i) => (
+                     <div key={i} className="flex items-center justify-between p-2 rounded-lg hover:bg-neutral-800/50 transition group">
+                       <div className="flex items-center gap-3">
+                         <skill.icon size={16} className="text-neutral-500 group-hover:text-amber-500 transition"/>
+                         <span className="text-sm font-medium text-neutral-300">{skill.name}</span>
+                       </div>
+                       <span className="text-[10px] text-neutral-600 font-mono">{skill.desc}</span>
+                     </div>
+                   ))}
+                 </div>
+               </div>
+             </SpotlightCard>
+          </div>
+
+          {/* --- SECOND ROW --- */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            
+            <SpotlightCard className="md:col-span-2">
+              <SectionHeader title="Professional Journey" subtitle="Experience" />
+              
+              <div className="space-y-6">
+                {PROFILE.experience.map((job, idx) => (
+                  <div 
+                    key={idx} 
+                    className={`group relative pl-8 border-l-2 transition-all duration-300 cursor-pointer ${activeExp === idx ? 'border-amber-500 bg-neutral-800/30 -ml-4 pl-12 pr-4 py-4 rounded-r-xl' : 'border-neutral-800 hover:border-neutral-600'}`}
+                    onClick={(e) => {
+                      e.stopPropagation(); 
+                      setActiveExp(activeExp === idx ? null : idx)
+                    }}
+                  >
+                    <div className={`absolute left-[-5px] top-0 mt-1.5 h-2.5 w-2.5 rounded-full border border-neutral-900 transition-colors duration-300 ${activeExp === idx ? 'bg-amber-500' : 'bg-neutral-600 group-hover:bg-neutral-400'}`}></div>
+                    
+                    <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between mb-1">
+                      <h4 className={`text-lg font-bold transition-colors ${activeExp === idx ? 'text-amber-500' : 'text-neutral-200'}`}>
+                        {job.company}
+                      </h4>
+                      <span className="text-xs font-mono text-neutral-500">{job.period}</span>
+                    </div>
+                    
+                    <div className="text-sm text-neutral-400 font-medium mb-2">{job.role}</div>
+
+                    <div className={`grid transition-[grid-template-rows] duration-500 ease-in-out ${activeExp === idx ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}>
+                      <div className="overflow-hidden">
+                        <p className="text-sm text-neutral-400 leading-relaxed mb-3">
+                          {job.desc}
+                        </p>
+                        <div className="flex flex-wrap gap-2">
+                          {job.tags.map(tag => (
+                            <span key={tag} className="text-[10px] px-2 py-1 bg-neutral-900 rounded border border-neutral-700 text-neutral-400">
+                              {tag}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                    
+                    {activeExp !== idx && (
+                      <div className="text-[10px] text-neutral-600 mt-1 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                        Click to expand <ChevronDown size={10}/>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </SpotlightCard>
+
+            <div className="grid grid-cols-1 gap-4">
+               <SpotlightCard>
+                  <SectionHeader title="Case Studies" subtitle="Portfolio" />
+                  <div className="space-y-4">
+                    {PROFILE.projects.map((proj, idx) => (
+                      <div key={idx} className="p-4 rounded-xl bg-neutral-800/30 border border-neutral-800 hover:border-neutral-700 transition group">
+                        <div className="flex justify-between items-start mb-2">
+                           <span className="text-xs font-bold text-amber-600 uppercase tracking-wider">{proj.category}</span>
+                           <ExternalLink size={14} className="text-neutral-600 group-hover:text-white transition" />
+                        </div>
+                        <h4 className="font-bold text-neutral-200 mb-1">{proj.title}</h4>
+                        <p className="text-xs text-neutral-500 line-clamp-2">{proj.desc}</p>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="mt-6 text-center">
+                    <p className="text-xs text-neutral-600 italic">Full interactive dashboards coming soon</p>
+                  </div>
+               </SpotlightCard>
+
+               <SpotlightCard className="justify-center">
+                  <div className="flex items-center gap-4">
+                     <div className="p-3 bg-amber-500/10 rounded-lg text-amber-500">
+                       <GraduationCap size={24} />
+                     </div>
+                     <div>
+                       <div className="font-bold text-white">BA - Sociology</div>
+                       <div className="text-xs text-neutral-400">Dr. BAMU University • 2017</div>
+                       <div className="text-xs text-amber-500/80 mt-1">Advanced SQL Certification</div>
+                     </div>
+                  </div>
+               </SpotlightCard>
+            </div>
+          </div>
+
+          <footer className="mt-12 border-t border-neutral-900 pt-8 text-center">
+            <p className="text-sm text-neutral-600">
+              © 2025 Mayur Kodgaonkar. Built with React & Tailwind.
+            </p>
+          </footer>
+        </div>
+      </div>
+    </div>
+  );
+}
