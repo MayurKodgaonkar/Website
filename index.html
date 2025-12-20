@@ -1,508 +1,544 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { 
-  ArrowRight, 
-  Download, 
-  Mail, 
-  Linkedin, 
-  Database, 
-  BarChart3, 
-  LineChart, 
-  Layers, 
-  Server, 
-  FileSpreadsheet,
-  Briefcase,
-  GraduationCap,
-  Award,
-  ExternalLink,
-  ChevronDown
-} from 'lucide-react';
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mayur Kodgaonkar | Data Intelligence</title>
+    
+    <!-- 1. Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- 2. Lucide Icons via CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
 
-// --- DATA SOURCE ---
-const PROFILE = {
-  name: "Mayur Kodgaonkar",
-  role: "Senior Data Analyst",
-  tagline: "Revealing insights that inspire action.",
-  bio: "I don't just query data; I build the automated engines that drive ₹4,300 Cr business decisions. Specialized in Sales, Supply Chain, and Operational Analytics.",
-  email: "mayurk787@gmail.com",
-  linkedin: "https://www.linkedin.com/in/mayursk",
-  resumeLink: "https://drive.google.com/file/d/1-VS89Zqf6ZtfO2_Y8Um25M4CKsHK0M-L/view?usp=drivesdk",
-  stats: [
-    { label: "Years Exp", value: "7+" },
-    { label: "Dashboards", value: "35+" },
-    { label: "Business Scope", value: "₹4.3k Cr" },
-    { label: "Efficiency Gain", value: "70%" },
-  ],
-  skills: [
-    { name: "Power BI", icon: BarChart3, desc: "DAX, Modeling" },
-    { name: "SQL", icon: Database, desc: "Advanced Querying" },
-    { name: "Python", icon: Layers, desc: "Pandas, Seaborn" },
-    { name: "Azure", icon: Server, desc: "ADF, Databricks" },
-    { name: "Excel", icon: FileSpreadsheet, desc: "VBA Automation" },
-    { name: "SAP", icon: Layers, desc: "BW / S4 HANA" },
-  ],
-  experience: [
-    {
-      company: "Finolex Industries Ltd.",
-      role: "Senior Data Analyst",
-      period: "Apr 2025 - Present",
-      desc: "Managing executive dashboards for senior leadership covering a ₹4,300 Cr ($515M) business scope. Translating business needs into ETL Data Models on Azure Databricks.",
-      tags: ["Azure", "Power BI", "Executive Reporting"]
-    },
-    {
-      company: "Asian Paints Ltd.",
-      role: "Sales Operations Analyst",
-      period: "Mar 2021 - Apr 2025",
-      desc: "Crafted 35+ comprehensive dashboards. Automated reporting using SAP BW & VBA, reducing prep time by 70%. Recognized 7 times with ROTS awards.",
-      tags: ["SAP BW", "VBA", "Sales Ops"]
-    },
-    {
-      company: "Vikram Tea Processors",
-      role: "Marketing Analyst",
-      period: "Sep 2018 - Feb 2021",
-      desc: "Established standardized MIS for 25+ sales promotion members. Designed advanced Excel systems to track Marketing ROI.",
-      tags: ["Excel", "MIS", "Marketing ROI"]
-    }
-  ],
-  projects: [
-    {
-      title: "Executive Sales Dashboard",
-      category: "Power BI",
-      desc: "A centralized view of sales performance across 10 warehouses, featuring clustering analysis for high-value segments."
-    },
-    {
-      title: "Supply Chain Optimization",
-      category: "Operations",
-      desc: "Reduced Order Cycle Time (OCT) by 15% through a custom KPI tracker integrated with SAP S/4HANA data."
-    },
-    {
-      title: "Automated Reporting Engine",
-      category: "Automation",
-      desc: "VBA & Power Query solution that reduced daily report preparation time by 70% (saving 3 hours/day)."
-    }
-  ]
-};
+    <!-- 3. Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
-// --- GLOBAL STYLES FOR ANIMATIONS ---
-const GlobalStyles = () => (
-  <style>{`
-    @keyframes ripple-effect {
-      0% { transform: scale(0); opacity: 0.5; }
-      100% { transform: scale(4); opacity: 0; }
-    }
-    .ripple {
-      position: absolute;
-      border-radius: 50%;
-      background: rgba(251, 191, 36, 0.4); /* Amber ripple */
-      transform: scale(0);
-      animation: ripple-effect 0.6s linear forwards;
-      pointer-events: none;
-      width: 100px;
-      height: 100px;
-      margin-left: -50px;
-      margin-top: -50px;
-      z-index: 9999;
-    }
-    @keyframes spin-slow {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-    .animate-spin-slow {
-      animation: spin-slow 4s linear infinite;
-    }
-    .scrollbar-hide::-webkit-scrollbar {
-        display: none;
-    }
-    .scrollbar-hide {
-        -ms-overflow-style: none;
-        scrollbar-width: none;
-    }
-  `}</style>
-);
-
-// --- RIPPLE MANAGER ---
-const RippleManager = () => {
-  useEffect(() => {
-    const handleGlobalClick = (e: MouseEvent) => {
-      const ripple = document.createElement('div');
-      ripple.classList.add('ripple');
-      ripple.style.left = `${e.clientX}px`;
-      ripple.style.top = `${e.clientY}px`;
-      document.body.appendChild(ripple);
-
-      setTimeout(() => {
-        ripple.remove();
-      }, 600);
-    };
-
-    window.addEventListener('click', handleGlobalClick);
-    return () => window.removeEventListener('click', handleGlobalClick);
-  }, []);
-
-  return null;
-};
-
-// --- SETUP OVERLAY ---
-const SetupOverlay = ({ onComplete }: { onComplete: () => void }) => {
-  const [progress, setProgress] = useState(0);
-  const [messageIndex, setMessageIndex] = useState(0);
-  const [isComplete, setIsComplete] = useState(false);
-  const [isFadingOut, setIsFadingOut] = useState(false);
-
-  const messages = [
-    "Compiling Career Data...",
-    "Aligning Skills with Business Impact...",
-    "Filtering out 'Boring Resume' noise...",
-    "Data Cleaned. Insights Ready."
-  ];
-
-  // Progress Bar Animation
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setProgress((prev) => {
-        if (prev >= 100) {
-          clearInterval(timer);
-          setIsComplete(true);
-          return 100;
+    <!-- 4. Custom Animations & Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        amber: {
+                            500: '#f59e0b',
+                        }
+                    },
+                    animation: {
+                        'spin-slow': 'spin 4s linear infinite',
+                        'ping-slow': 'ping 2s cubic-bezier(0, 0, 0.2, 1) infinite',
+                    }
+                }
+            }
         }
-        // Slower increment
-        const increment = Math.random() * 1 + 0.5;
-        return Math.min(prev + increment, 100);
-      });
-    }, 80); 
-
-    return () => clearInterval(timer);
-  }, []);
-
-  // Cycle messages based on progress
-  useEffect(() => {
-    if (progress < 30) setMessageIndex(0);
-    else if (progress < 60) setMessageIndex(1);
-    else if (progress < 90) setMessageIndex(2);
-    else setMessageIndex(3);
-  }, [progress]);
-
-  const handleProceed = () => {
-    setIsFadingOut(true);
-    setTimeout(onComplete, 700); 
-  };
-
-  return (
-    <div 
-      className={`fixed inset-0 z-50 flex items-center justify-center bg-black transition-opacity duration-700 ${isFadingOut ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}
-    >
-      {/* Background Grid Pattern */}
-      <div className="absolute inset-0 z-0 opacity-20" style={{ backgroundImage: `radial-gradient(circle at 2px 2px, rgba(255,255,255,0.15) 1px, transparent 0)`, backgroundSize: '40px 40px' }}></div>
-
-      {/* Blurred Card Container */}
-      <div className="relative z-10 w-full max-w-lg mx-4 p-8 rounded-2xl bg-neutral-900/60 backdrop-blur-xl border border-white/10 shadow-2xl flex flex-col items-center text-center">
+    </script>
+    <style>
+        body {
+            background-color: #050505;
+            color: #e5e5e5;
+        }
         
-        {/* Animated Text Messages */}
-        <div className="relative h-20 w-full mb-6 flex items-center justify-center">
-          {messages.map((msg, idx) => (
-            <h1 
-              key={idx}
-              className={`absolute w-full text-xl md:text-2xl font-bold text-white transition-all duration-700 transform ${
-                messageIndex === idx 
-                  ? 'opacity-100 translate-y-0 scale-100' 
-                  : messageIndex > idx 
-                    ? 'opacity-0 -translate-y-4 scale-95' 
-                    : 'opacity-0 translate-y-4 scale-95'
-              }`}
-            >
-              {msg}
-            </h1>
-          ))}
+        /* Magic Border Animation */
+        @keyframes spin-border {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .magic-border-spin {
+            animation: spin-border 4s linear infinite;
+        }
+
+        /* Ripple Effect */
+        @keyframes ripple-anim {
+            0% { transform: scale(0); opacity: 0.5; }
+            100% { transform: scale(4); opacity: 0; }
+        }
+        .ripple {
+            position: fixed;
+            border-radius: 50%;
+            background: rgba(245, 158, 11, 0.4);
+            pointer-events: none;
+            width: 100px;
+            height: 100px;
+            margin-left: -50px;
+            margin-top: -50px;
+            z-index: 9999;
+            animation: ripple-anim 0.6s linear forwards;
+        }
+
+        /* Setup Overlay Transitions */
+        .fade-out {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.8s ease-in-out;
+        }
+        
+        .fade-in {
+            opacity: 1;
+            transition: opacity 1s ease-in-out;
+        }
+
+        /* Hide Scrollbar */
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+        .scrollbar-hide {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="overflow-x-hidden antialiased">
+
+    <!-- SETUP OVERLAY -->
+    <div id="setup-overlay" class="fixed inset-0 z-50 flex items-center justify-center bg-black transition-opacity duration-700">
+        <!-- Background Grid -->
+        <div class="absolute inset-0 z-0 opacity-20" style="background-image: radial-gradient(circle at 2px 2px, rgba(255,255,255,0.15) 1px, transparent 0); background-size: 40px 40px;"></div>
+
+        <!-- Blurred Card -->
+        <div class="relative z-10 w-full max-w-lg mx-4 p-8 rounded-2xl bg-neutral-900/60 backdrop-blur-xl border border-white/10 shadow-2xl flex flex-col items-center text-center">
+            
+            <!-- Messages -->
+            <div class="relative h-20 w-full mb-6 flex items-center justify-center">
+                <h1 id="setup-message" class="text-xl md:text-2xl font-bold text-white transition-all duration-500">Compiling Career Data...</h1>
+            </div>
+
+            <!-- Progress Bar -->
+            <div id="progress-container" class="w-full">
+                <div class="h-1.5 w-full bg-neutral-800 rounded-full overflow-hidden mb-2">
+                    <div id="progress-bar" class="h-full bg-amber-500 shadow-[0_0_15px_rgba(245,158,11,0.5)] transition-all duration-100 ease-out" style="width: 0%"></div>
+                </div>
+                <div class="flex justify-between text-xs text-neutral-500 font-mono mt-2">
+                    <span>LOADING ASSETS</span>
+                    <span id="progress-text">0%</span>
+                </div>
+            </div>
+
+            <!-- Proceed Button (Hidden initially) -->
+            <button id="proceed-btn" class="hidden group relative px-8 py-3 bg-amber-500 text-black font-bold rounded-lg overflow-hidden transition-transform hover:scale-105 active:scale-95 shadow-[0_0_20px_rgba(245,158,11,0.4)]">
+                <span class="relative z-10 flex items-center gap-2">
+                    Click to proceed <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </span>
+                <div class="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300"></div>
+            </button>
         </div>
-
-        {/* Progress Bar or Button */}
-        {!isComplete ? (
-          <div className="w-full">
-            <div className="h-1.5 w-full bg-neutral-800 rounded-full overflow-hidden mb-2">
-              <div 
-                className="h-full bg-amber-500 shadow-[0_0_15px_rgba(245,158,11,0.5)] transition-all duration-100 ease-out"
-                style={{ width: `${progress}%` }}
-              />
-            </div>
-            <div className="flex justify-between text-xs text-neutral-500 font-mono mt-2">
-              <span>LOADING ASSETS</span>
-              <span>{Math.round(progress)}%</span>
-            </div>
-          </div>
-        ) : (
-          <button 
-            onClick={handleProceed}
-            className="group relative px-8 py-3 bg-amber-500 text-black font-bold rounded-lg overflow-hidden transition-transform hover:scale-105 active:scale-95 shadow-[0_0_20px_rgba(245,158,11,0.4)] animate-in fade-in zoom-in duration-900"
-          >
-            <span className="relative z-10 flex items-center gap-2">
-              Click to proceed <ArrowRight size={18} />
-            </span>
-            <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-300" />
-          </button>
-        )}
-      </div>
     </div>
-  );
-};
 
-// --- COMPONENT: MAGIC CARD (Moving Border) ---
-const MagicCard = ({ children, className = "" }: { children: React.ReactNode, className?: string }) => {
-  return (
-    <div className={`relative overflow-hidden rounded-2xl p-[1px] ${className} group`}>
-      {/* Moving Gradient Border - Spinning Layer */}
-      <div className="absolute inset-[-1000%] animate-spin-slow bg-[conic-gradient(from_90deg_at_50%_50%,#0000_0%,#d97706_50%,#fbbf24_100%)] opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-      
-      {/* Always visible dim border for fallback */}
-      <div className="absolute inset-[-1000%] animate-spin-slow bg-[conic-gradient(from_90deg_at_50%_50%,#0000_0%,#404040_50%,#737373_100%)] opacity-100 group-hover:opacity-0 transition-opacity duration-500" />
-
-      {/* Content Container (Masks the center) */}
-      <div className="relative h-full w-full rounded-2xl bg-neutral-900 p-6 flex flex-col items-center justify-center">
-        {children}
-      </div>
-    </div>
-  );
-};
-
-// --- EXISTING COMPONENTS ---
-const SpotlightCard = ({ children, className = "", onClick }: { children: React.ReactNode, className?: string, onClick?: () => void }) => {
-  const divRef = useRef<HTMLDivElement>(null);
-  const [position, setPosition] = useState({ x: 0, y: 0 });
-  const [opacity, setOpacity] = useState(0);
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!divRef.current) return;
-    const div = divRef.current;
-    const rect = div.getBoundingClientRect();
-    setPosition({ x: e.clientX - rect.left, y: e.clientY - rect.top });
-  };
-
-  return (
-    <div
-      ref={divRef}
-      onMouseMove={handleMouseMove}
-      onMouseEnter={() => setOpacity(1)}
-      onMouseLeave={() => setOpacity(0)}
-      onClick={onClick}
-      className={`relative overflow-hidden rounded-2xl border border-neutral-800 bg-neutral-900/50 p-8 duration-300 hover:border-amber-500/50 ${className}`}
-    >
-      <div
-        className="pointer-events-none absolute -inset-px opacity-0 transition duration-300"
-        style={{
-          opacity,
-          background: `radial-gradient(600px circle at ${position.x}px ${position.y}px, rgba(251, 191, 36, 0.1), transparent 40%)`,
-        }}
-      />
-      <div className="relative z-10 h-full flex flex-col">{children}</div>
-    </div>
-  );
-};
-
-const SectionHeader = ({ title, subtitle }: { title: string, subtitle: string }) => (
-  <div className="mb-8">
-    <span className="mb-2 block text-xs font-bold uppercase tracking-widest text-amber-500">{subtitle}</span>
-    <h2 className="text-3xl font-bold text-neutral-100">{title}</h2>
-  </div>
-);
-
-// --- MAIN APP ---
-export default function Portfolio() {
-  const [activeExp, setActiveExp] = useState<number | null>(null);
-  const [appReady, setAppReady] = useState(false);
-
-  return (
-    <div className="min-h-screen bg-[#050505] text-neutral-200 selection:bg-amber-500/30 font-sans overflow-hidden">
-      <GlobalStyles />
-      <RippleManager />
-
-      {/* Setup Overlay */}
-      {!appReady && <SetupOverlay onComplete={() => setAppReady(true)} />}
-
-      {/* Main Content */}
-      <div className={`transition-opacity duration-1000 ${appReady ? 'opacity-100' : 'opacity-0'}`}>
+    <!-- MAIN APP CONTENT (Initially Hidden) -->
+    <div id="main-content" class="opacity-0 transition-opacity duration-1000 min-h-screen">
         
-        {/* Background Noise */}
-        <div className="fixed inset-0 z-0 opacity-[0.03] pointer-events-none" style={{ backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='1'/%3E%3C/svg%3E")` }}></div>
+        <!-- Background Noise -->
+        <div class="fixed inset-0 z-0 opacity-[0.03] pointer-events-none" style="background-image: url('data:image/svg+xml,%3Csvg viewBox=\'0 0 200 200\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cfilter id=\'noiseFilter\'%3E%3CfeTurbulence type=\'fractalNoise\' baseFrequency=\'0.65\' numOctaves=\'3\' stitchTiles=\'stitch\'/%3E%3C/filter%3E%3Crect width=\'100%25\' height=\'100%25\' filter=\'url(%23noiseFilter)\' opacity=\'1\'/%3E%3C/svg%3E');"></div>
 
-        <div className="relative z-10 mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-          
-          {/* --- HERO SECTION --- */}
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
+        <div class="relative z-10 mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
             
-            <SpotlightCard className="md:col-span-2 md:row-span-2 flex justify-between min-h-[300px]">
-              <div>
-                <div className="flex items-center gap-2 mb-6">
-                  <span className="relative flex h-2 w-2">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
-                  </span>
-                  <span className="text-xs font-medium text-neutral-400 uppercase tracking-wider">Available for work</span>
-                </div>
+            <!-- GRID LAYOUT -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
                 
-                <h1 className="text-4xl md:text-5xl font-bold leading-tight tracking-tight text-white mb-4">
-                  Revealing insights<br />that <span className="text-amber-500">inspire action.</span>
-                </h1>
-                
-                <p className="text-neutral-400 max-w-md leading-relaxed mb-8">
-                  Senior Data Analyst specializing in Sales & Supply Chain Analytics. 
-                  Driving <strong className="text-neutral-200">₹4,300 Cr</strong> business decisions with automated engines.
-                </p>
-              </div>
-
-              <div className="flex flex-wrap gap-3 mt-auto">
-                <a 
-                  href={PROFILE.resumeLink} 
-                  target="_blank" 
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-2 rounded-lg bg-amber-500 px-5 py-2.5 text-sm font-semibold text-black transition hover:bg-amber-400 hover:scale-[1.02]"
-                >
-                  <Download size={16} /> Resume
-                </a>
-                <a 
-                  href={`mailto:${PROFILE.email}`}
-                  className="inline-flex items-center gap-2 rounded-lg border border-neutral-700 bg-neutral-800 px-5 py-2.5 text-sm font-medium text-neutral-200 transition hover:bg-neutral-700"
-                >
-                  <Mail size={16} /> Contact
-                </a>
-              </div>
-            </SpotlightCard>
-
-            {/* UPDATED STATS CARDS WITH MAGIC BORDER ANIMATION */}
-            {PROFILE.stats.map((stat, idx) => (
-              <MagicCard key={idx} className="flex items-center justify-center text-center">
-                 <div>
-                   <div className="text-4xl font-bold text-neutral-100 mb-1">{stat.value}</div>
-                   <div className="text-xs uppercase tracking-widest text-neutral-500 font-medium">{stat.label}</div>
-                 </div>
-              </MagicCard>
-            ))}
-
-             <SpotlightCard className="md:col-span-1 flex flex-col justify-center items-center gap-4">
-                <div className="text-center">
-                  <div className="mb-2 text-sm text-neutral-400">Let's Connect</div>
-                  <div className="flex gap-3 justify-center">
-                    <a href={PROFILE.linkedin} target="_blank" rel="noreferrer" className="p-3 bg-neutral-800 rounded-full hover:text-amber-500 transition border border-neutral-700">
-                      <Linkedin size={20} />
-                    </a>
-                    <a href={`mailto:${PROFILE.email}`} className="p-3 bg-neutral-800 rounded-full hover:text-amber-500 transition border border-neutral-700">
-                      <Mail size={20} />
-                    </a>
-                  </div>
-                </div>
-             </SpotlightCard>
-             
-             <SpotlightCard className="md:col-span-1 md:row-span-2">
-               <div className="h-full flex flex-col">
-                 <h3 className="text-lg font-semibold text-white mb-4 flex items-center gap-2">
-                   <Database size={18} className="text-amber-500"/> Tech Stack
-                 </h3>
-                 <div className="space-y-3 flex-1 overflow-y-auto pr-2 scrollbar-hide">
-                   {PROFILE.skills.map((skill, i) => (
-                     <div key={i} className="flex items-center justify-between p-2 rounded-lg hover:bg-neutral-800/50 transition group">
-                       <div className="flex items-center gap-3">
-                         <skill.icon size={16} className="text-neutral-500 group-hover:text-amber-500 transition"/>
-                         <span className="text-sm font-medium text-neutral-300">{skill.name}</span>
-                       </div>
-                       <span className="text-[10px] text-neutral-600 font-mono">{skill.desc}</span>
-                     </div>
-                   ))}
-                 </div>
-               </div>
-             </SpotlightCard>
-          </div>
-
-          {/* --- SECOND ROW --- */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            
-            <SpotlightCard className="md:col-span-2">
-              <SectionHeader title="Professional Journey" subtitle="Experience" />
-              
-              <div className="space-y-6">
-                {PROFILE.experience.map((job, idx) => (
-                  <div 
-                    key={idx} 
-                    className={`group relative pl-8 border-l-2 transition-all duration-300 cursor-pointer ${activeExp === idx ? 'border-amber-500 bg-neutral-800/30 -ml-4 pl-12 pr-4 py-4 rounded-r-xl' : 'border-neutral-800 hover:border-neutral-600'}`}
-                    onClick={(e) => {
-                      e.stopPropagation(); 
-                      setActiveExp(activeExp === idx ? null : idx)
-                    }}
-                  >
-                    <div className={`absolute left-[-5px] top-0 mt-1.5 h-2.5 w-2.5 rounded-full border border-neutral-900 transition-colors duration-300 ${activeExp === idx ? 'bg-amber-500' : 'bg-neutral-600 group-hover:bg-neutral-400'}`}></div>
-                    
-                    <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between mb-1">
-                      <h4 className={`text-lg font-bold transition-colors ${activeExp === idx ? 'text-amber-500' : 'text-neutral-200'}`}>
-                        {job.company}
-                      </h4>
-                      <span className="text-xs font-mono text-neutral-500">{job.period}</span>
-                    </div>
-                    
-                    <div className="text-sm text-neutral-400 font-medium mb-2">{job.role}</div>
-
-                    <div className={`grid transition-[grid-template-rows] duration-500 ease-in-out ${activeExp === idx ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'}`}>
-                      <div className="overflow-hidden">
-                        <p className="text-sm text-neutral-400 leading-relaxed mb-3">
-                          {job.desc}
-                        </p>
-                        <div className="flex flex-wrap gap-2">
-                          {job.tags.map(tag => (
-                            <span key={tag} className="text-[10px] px-2 py-1 bg-neutral-900 rounded border border-neutral-700 text-neutral-400">
-                              {tag}
+                <!-- HERO CARD -->
+                <div class="spotlight-card md:col-span-2 md:row-span-2 flex flex-col justify-between min-h-[300px] relative overflow-hidden rounded-2xl border border-neutral-800 bg-neutral-900/50 p-8 hover:border-amber-500/50 transition-colors duration-300">
+                    <div class="spotlight-bg pointer-events-none absolute -inset-px opacity-0 transition duration-300"></div>
+                    <div class="relative z-10">
+                        <div class="flex items-center gap-2 mb-6">
+                            <span class="relative flex h-2 w-2">
+                                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                                <span class="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
                             </span>
-                          ))}
+                            <span class="text-xs font-medium text-neutral-400 uppercase tracking-wider">Available for work</span>
                         </div>
-                      </div>
+                        
+                        <h1 class="text-4xl md:text-5xl font-bold leading-tight tracking-tight text-white mb-4">
+                            Revealing insights<br>that <span class="text-amber-500">inspire action.</span>
+                        </h1>
+                        
+                        <p class="text-neutral-400 max-w-md leading-relaxed mb-8">
+                            Senior Data Analyst specializing in Sales & Supply Chain Analytics. 
+                            Driving <strong class="text-neutral-200">₹4,300 Cr</strong> business decisions with automated engines.
+                        </p>
                     </div>
-                    
-                    {activeExp !== idx && (
-                      <div className="text-[10px] text-neutral-600 mt-1 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                        Click to expand <ChevronDown size={10}/>
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </SpotlightCard>
 
-            <div className="grid grid-cols-1 gap-4">
-               <SpotlightCard>
-                  <SectionHeader title="Case Studies" subtitle="Portfolio" />
-                  <div className="space-y-4">
-                    {PROFILE.projects.map((proj, idx) => (
-                      <div key={idx} className="p-4 rounded-xl bg-neutral-800/30 border border-neutral-800 hover:border-neutral-700 transition group">
-                        <div className="flex justify-between items-start mb-2">
-                           <span className="text-xs font-bold text-amber-600 uppercase tracking-wider">{proj.category}</span>
-                           <ExternalLink size={14} className="text-neutral-600 group-hover:text-white transition" />
+                    <div class="relative z-10 flex flex-wrap gap-3 mt-auto">
+                        <a href="https://drive.google.com/file/d/1-VS89Zqf6ZtfO2_Y8Um25M4CKsHK0M-L/view?usp=drivesdk" target="_blank" class="inline-flex items-center gap-2 rounded-lg bg-amber-500 px-5 py-2.5 text-sm font-semibold text-black transition hover:bg-amber-400 hover:scale-[1.02]">
+                            <i data-lucide="download" class="w-4 h-4"></i> Resume
+                        </a>
+                        <a href="mailto:mayurk787@gmail.com" class="inline-flex items-center gap-2 rounded-lg border border-neutral-700 bg-neutral-800 px-5 py-2.5 text-sm font-medium text-neutral-200 transition hover:bg-neutral-700">
+                            <i data-lucide="mail" class="w-4 h-4"></i> Contact
+                        </a>
+                    </div>
+                </div>
+
+                <!-- STATS CARDS (Magic Border) -->
+                <!-- 1 -->
+                <div class="magic-card relative overflow-hidden rounded-2xl p-[1px] group flex items-center justify-center text-center">
+                    <div class="absolute inset-[-1000%] magic-border-spin bg-[conic-gradient(from_90deg_at_50%_50%,#0000_0%,#d97706_50%,#fbbf24_100%)] opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                    <div class="absolute inset-[-1000%] magic-border-spin bg-[conic-gradient(from_90deg_at_50%_50%,#0000_0%,#404040_50%,#737373_100%)] opacity-100 group-hover:opacity-0 transition-opacity duration-500"></div>
+                    <div class="relative h-full w-full rounded-2xl bg-neutral-900 p-6 flex flex-col items-center justify-center">
+                        <div class="text-4xl font-bold text-neutral-100 mb-1">7+</div>
+                        <div class="text-xs uppercase tracking-widest text-neutral-500 font-medium">Years Exp</div>
+                    </div>
+                </div>
+                
+                <!-- 2 -->
+                <div class="magic-card relative overflow-hidden rounded-2xl p-[1px] group flex items-center justify-center text-center">
+                    <div class="absolute inset-[-1000%] magic-border-spin bg-[conic-gradient(from_90deg_at_50%_50%,#0000_0%,#d97706_50%,#fbbf24_100%)] opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                    <div class="absolute inset-[-1000%] magic-border-spin bg-[conic-gradient(from_90deg_at_50%_50%,#0000_0%,#404040_50%,#737373_100%)] opacity-100 group-hover:opacity-0 transition-opacity duration-500"></div>
+                    <div class="relative h-full w-full rounded-2xl bg-neutral-900 p-6 flex flex-col items-center justify-center">
+                        <div class="text-4xl font-bold text-neutral-100 mb-1">35+</div>
+                        <div class="text-xs uppercase tracking-widest text-neutral-500 font-medium">Dashboards</div>
+                    </div>
+                </div>
+
+                <!-- 3 -->
+                <div class="magic-card relative overflow-hidden rounded-2xl p-[1px] group flex items-center justify-center text-center">
+                    <div class="absolute inset-[-1000%] magic-border-spin bg-[conic-gradient(from_90deg_at_50%_50%,#0000_0%,#d97706_50%,#fbbf24_100%)] opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                    <div class="absolute inset-[-1000%] magic-border-spin bg-[conic-gradient(from_90deg_at_50%_50%,#0000_0%,#404040_50%,#737373_100%)] opacity-100 group-hover:opacity-0 transition-opacity duration-500"></div>
+                    <div class="relative h-full w-full rounded-2xl bg-neutral-900 p-6 flex flex-col items-center justify-center">
+                        <div class="text-4xl font-bold text-neutral-100 mb-1">₹4.3k Cr</div>
+                        <div class="text-xs uppercase tracking-widest text-neutral-500 font-medium">Business Scope</div>
+                    </div>
+                </div>
+
+                <!-- 4 -->
+                <div class="magic-card relative overflow-hidden rounded-2xl p-[1px] group flex items-center justify-center text-center">
+                    <div class="absolute inset-[-1000%] magic-border-spin bg-[conic-gradient(from_90deg_at_50%_50%,#0000_0%,#d97706_50%,#fbbf24_100%)] opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                    <div class="absolute inset-[-1000%] magic-border-spin bg-[conic-gradient(from_90deg_at_50%_50%,#0000_0%,#404040_50%,#737373_100%)] opacity-100 group-hover:opacity-0 transition-opacity duration-500"></div>
+                    <div class="relative h-full w-full rounded-2xl bg-neutral-900 p-6 flex flex-col items-center justify-center">
+                        <div class="text-4xl font-bold text-neutral-100 mb-1">70%</div>
+                        <div class="text-xs uppercase tracking-widest text-neutral-500 font-medium">Efficiency Gain</div>
+                    </div>
+                </div>
+
+                <!-- CONTACT MINI CARD -->
+                <div class="spotlight-card md:col-span-1 flex flex-col justify-center items-center gap-4 relative overflow-hidden rounded-2xl border border-neutral-800 bg-neutral-900/50 p-8 hover:border-amber-500/50 transition-colors duration-300">
+                    <div class="spotlight-bg pointer-events-none absolute -inset-px opacity-0 transition duration-300"></div>
+                    <div class="relative z-10 text-center">
+                        <div class="mb-2 text-sm text-neutral-400">Let's Connect</div>
+                        <div class="flex gap-3 justify-center">
+                            <a href="https://www.linkedin.com/in/mayursk" target="_blank" class="p-3 bg-neutral-800 rounded-full hover:text-amber-500 transition border border-neutral-700">
+                                <i data-lucide="linkedin" class="w-5 h-5"></i>
+                            </a>
+                            <a href="mailto:mayurk787@gmail.com" class="p-3 bg-neutral-800 rounded-full hover:text-amber-500 transition border border-neutral-700">
+                                <i data-lucide="mail" class="w-5 h-5"></i>
+                            </a>
                         </div>
-                        <h4 className="font-bold text-neutral-200 mb-1">{proj.title}</h4>
-                        <p className="text-xs text-neutral-500 line-clamp-2">{proj.desc}</p>
-                      </div>
-                    ))}
-                  </div>
-                  <div className="mt-6 text-center">
-                    <p className="text-xs text-neutral-600 italic">Full interactive dashboards coming soon</p>
-                  </div>
-               </SpotlightCard>
+                    </div>
+                </div>
 
-               <SpotlightCard className="justify-center">
-                  <div className="flex items-center gap-4">
-                     <div className="p-3 bg-amber-500/10 rounded-lg text-amber-500">
-                       <GraduationCap size={24} />
-                     </div>
-                     <div>
-                       <div className="font-bold text-white">BA - Sociology</div>
-                       <div className="text-xs text-neutral-400">Dr. BAMU University • 2017</div>
-                       <div className="text-xs text-amber-500/80 mt-1">Advanced SQL Certification</div>
-                     </div>
-                  </div>
-               </SpotlightCard>
+                <!-- TECH STACK -->
+                <div class="spotlight-card md:col-span-1 md:row-span-2 relative overflow-hidden rounded-2xl border border-neutral-800 bg-neutral-900/50 p-8 hover:border-amber-500/50 transition-colors duration-300">
+                    <div class="spotlight-bg pointer-events-none absolute -inset-px opacity-0 transition duration-300"></div>
+                    <div class="relative z-10 h-full flex flex-col">
+                        <h3 class="text-lg font-semibold text-white mb-4 flex items-center gap-2">
+                            <i data-lucide="database" class="w-4 h-4 text-amber-500"></i> Tech Stack
+                        </h3>
+                        <div class="space-y-3 flex-1 overflow-y-auto pr-2 scrollbar-hide">
+                            <!-- Skill Items -->
+                            <div class="flex items-center justify-between p-2 rounded-lg hover:bg-neutral-800/50 transition group">
+                                <div class="flex items-center gap-3">
+                                    <i data-lucide="bar-chart-3" class="w-4 h-4 text-neutral-500 group-hover:text-amber-500 transition"></i>
+                                    <span class="text-sm font-medium text-neutral-300">Power BI</span>
+                                </div>
+                                <span class="text-[10px] text-neutral-600 font-mono">DAX, Modeling</span>
+                            </div>
+                            <div class="flex items-center justify-between p-2 rounded-lg hover:bg-neutral-800/50 transition group">
+                                <div class="flex items-center gap-3">
+                                    <i data-lucide="database" class="w-4 h-4 text-neutral-500 group-hover:text-amber-500 transition"></i>
+                                    <span class="text-sm font-medium text-neutral-300">SQL</span>
+                                </div>
+                                <span class="text-[10px] text-neutral-600 font-mono">Advanced Querying</span>
+                            </div>
+                            <div class="flex items-center justify-between p-2 rounded-lg hover:bg-neutral-800/50 transition group">
+                                <div class="flex items-center gap-3">
+                                    <i data-lucide="layers" class="w-4 h-4 text-neutral-500 group-hover:text-amber-500 transition"></i>
+                                    <span class="text-sm font-medium text-neutral-300">Python</span>
+                                </div>
+                                <span class="text-[10px] text-neutral-600 font-mono">Pandas, Seaborn</span>
+                            </div>
+                            <div class="flex items-center justify-between p-2 rounded-lg hover:bg-neutral-800/50 transition group">
+                                <div class="flex items-center gap-3">
+                                    <i data-lucide="server" class="w-4 h-4 text-neutral-500 group-hover:text-amber-500 transition"></i>
+                                    <span class="text-sm font-medium text-neutral-300">Azure</span>
+                                </div>
+                                <span class="text-[10px] text-neutral-600 font-mono">ADF, Databricks</span>
+                            </div>
+                            <div class="flex items-center justify-between p-2 rounded-lg hover:bg-neutral-800/50 transition group">
+                                <div class="flex items-center gap-3">
+                                    <i data-lucide="file-spreadsheet" class="w-4 h-4 text-neutral-500 group-hover:text-amber-500 transition"></i>
+                                    <span class="text-sm font-medium text-neutral-300">Excel</span>
+                                </div>
+                                <span class="text-[10px] text-neutral-600 font-mono">VBA Automation</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div> <!-- End Grid -->
+
+            <!-- SECOND ROW: Experience -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                
+                <div class="spotlight-card md:col-span-2 relative overflow-hidden rounded-2xl border border-neutral-800 bg-neutral-900/50 p-8 hover:border-amber-500/50 transition-colors duration-300">
+                    <div class="spotlight-bg pointer-events-none absolute -inset-px opacity-0 transition duration-300"></div>
+                    <div class="relative z-10">
+                        <div class="mb-8">
+                            <span class="mb-2 block text-xs font-bold uppercase tracking-widest text-amber-500">Experience</span>
+                            <h2 class="text-3xl font-bold text-neutral-100">Professional Journey</h2>
+                        </div>
+
+                        <div class="space-y-6">
+                            <!-- Job 1 -->
+                            <div class="group relative pl-8 border-l-2 border-neutral-800 hover:border-neutral-600 transition-all duration-300 cursor-pointer" onclick="toggleJob(this)">
+                                <div class="absolute left-[-5px] top-0 mt-1.5 h-2.5 w-2.5 rounded-full border border-neutral-900 bg-neutral-600 group-hover:bg-neutral-400 transition-colors duration-300"></div>
+                                <div class="flex flex-col sm:flex-row sm:items-baseline sm:justify-between mb-1">
+                                    <h4 class="text-lg font-bold text-neutral-200 group-hover:text-amber-500 transition-colors">Finolex Industries Ltd.</h4>
+                                    <span class="text-xs font-mono text-neutral-500">Apr 2025 - Present</span>
+                                </div>
+                                <div class="text-sm text-neutral-400 font-medium mb-2">Senior Data Analyst</div>
+                                <div class="job-desc hidden overflow-hidden transition-all duration-500">
+                                    <p class="text-sm text-neutral-400 leading-relaxed mb-3">Managing executive dashboards for senior leadership covering a ₹4,300 Cr business scope. Translating business needs into ETL Data Models on Azure Databricks.</p>
+                                    <div class="flex flex-wrap gap-2">
+                                        <span class="text-[10px] px-2 py-1 bg-neutral-900 rounded border border-neutral-700 text-neutral-400">Azure</span>
+                                        <span class="text-[10px] px-2 py-1 bg-neutral-900 rounded border border-neutral-700 text-neutral-400">Power BI</span>
+                                    </div>
+                                </div>
+                                <div class="click-hint text-[10px] text-neutral-600 mt-1 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">Click to expand</div>
+                            </div>
+
+                            <!-- Job 2 -->
+                            <div class="group relative pl-8 border-l-2 border-neutral-800 hover:border-neutral-600 transition-all duration-300 cursor-pointer" onclick="toggleJob(this)">
+                                <div class="absolute left-[-5px] top-0 mt-1.5 h-2.5 w-2.5 rounded-full border border-neutral-900 bg-neutral-600 group-hover:bg-neutral-400 transition-colors duration-300"></div>
+                                <div class="flex flex-col sm:flex-row sm:items-baseline sm:justify-between mb-1">
+                                    <h4 class="text-lg font-bold text-neutral-200 group-hover:text-amber-500 transition-colors">Asian Paints Ltd.</h4>
+                                    <span class="text-xs font-mono text-neutral-500">Mar 2021 - Apr 2025</span>
+                                </div>
+                                <div class="text-sm text-neutral-400 font-medium mb-2">Sales Operations Analyst</div>
+                                <div class="job-desc hidden overflow-hidden transition-all duration-500">
+                                    <p class="text-sm text-neutral-400 leading-relaxed mb-3">Crafted 35+ comprehensive dashboards. Automated reporting using SAP BW & VBA, reducing prep time by 70%. Recognized 7 times with ROTS awards.</p>
+                                    <div class="flex flex-wrap gap-2">
+                                        <span class="text-[10px] px-2 py-1 bg-neutral-900 rounded border border-neutral-700 text-neutral-400">SAP BW</span>
+                                        <span class="text-[10px] px-2 py-1 bg-neutral-900 rounded border border-neutral-700 text-neutral-400">VBA</span>
+                                    </div>
+                                </div>
+                                <div class="click-hint text-[10px] text-neutral-600 mt-1 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">Click to expand</div>
+                            </div>
+
+                            <!-- Job 3 -->
+                            <div class="group relative pl-8 border-l-2 border-neutral-800 hover:border-neutral-600 transition-all duration-300 cursor-pointer" onclick="toggleJob(this)">
+                                <div class="absolute left-[-5px] top-0 mt-1.5 h-2.5 w-2.5 rounded-full border border-neutral-900 bg-neutral-600 group-hover:bg-neutral-400 transition-colors duration-300"></div>
+                                <div class="flex flex-col sm:flex-row sm:items-baseline sm:justify-between mb-1">
+                                    <h4 class="text-lg font-bold text-neutral-200 group-hover:text-amber-500 transition-colors">Vikram Tea Processors</h4>
+                                    <span class="text-xs font-mono text-neutral-500">Sep 2018 - Feb 2021</span>
+                                </div>
+                                <div class="text-sm text-neutral-400 font-medium mb-2">Marketing Analyst</div>
+                                <div class="job-desc hidden overflow-hidden transition-all duration-500">
+                                    <p class="text-sm text-neutral-400 leading-relaxed mb-3">Established standardized MIS for 25+ sales promotion members. Designed advanced Excel systems to track Marketing ROI.</p>
+                                    <div class="flex flex-wrap gap-2">
+                                        <span class="text-[10px] px-2 py-1 bg-neutral-900 rounded border border-neutral-700 text-neutral-400">Excel</span>
+                                        <span class="text-[10px] px-2 py-1 bg-neutral-900 rounded border border-neutral-700 text-neutral-400">MIS</span>
+                                    </div>
+                                </div>
+                                <div class="click-hint text-[10px] text-neutral-600 mt-1 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">Click to expand</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Projects -->
+                <div class="grid grid-cols-1 gap-4">
+                    <div class="spotlight-card relative overflow-hidden rounded-2xl border border-neutral-800 bg-neutral-900/50 p-8 hover:border-amber-500/50 transition-colors duration-300">
+                        <div class="spotlight-bg pointer-events-none absolute -inset-px opacity-0 transition duration-300"></div>
+                        <div class="relative z-10">
+                            <div class="mb-4">
+                                <span class="mb-2 block text-xs font-bold uppercase tracking-widest text-amber-500">Portfolio</span>
+                                <h2 class="text-2xl font-bold text-neutral-100">Case Studies</h2>
+                            </div>
+                            <div class="space-y-4">
+                                <!-- Proj 1 -->
+                                <div class="p-4 rounded-xl bg-neutral-800/30 border border-neutral-800 hover:border-neutral-700 transition group">
+                                    <div class="flex justify-between items-start mb-2">
+                                        <span class="text-xs font-bold text-amber-600 uppercase tracking-wider">Power BI</span>
+                                    </div>
+                                    <h4 class="font-bold text-neutral-200 mb-1">Executive Sales Dashboard</h4>
+                                    <p class="text-xs text-neutral-500 line-clamp-2">A centralized view of sales performance across 10 warehouses.</p>
+                                </div>
+                                <!-- Proj 2 -->
+                                <div class="p-4 rounded-xl bg-neutral-800/30 border border-neutral-800 hover:border-neutral-700 transition group">
+                                    <div class="flex justify-between items-start mb-2">
+                                        <span class="text-xs font-bold text-amber-600 uppercase tracking-wider">Operations</span>
+                                    </div>
+                                    <h4 class="font-bold text-neutral-200 mb-1">Supply Chain Optimization</h4>
+                                    <p class="text-xs text-neutral-500 line-clamp-2">Reduced Order Cycle Time (OCT) by 15% through a custom KPI tracker.</p>
+                                </div>
+                            </div>
+                            <div class="mt-6 text-center">
+                                <p class="text-xs text-neutral-600 italic">Full interactive dashboards coming soon</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Education -->
+                    <div class="spotlight-card relative overflow-hidden rounded-2xl border border-neutral-800 bg-neutral-900/50 p-8 hover:border-amber-500/50 transition-colors duration-300 flex justify-center items-center">
+                        <div class="spotlight-bg pointer-events-none absolute -inset-px opacity-0 transition duration-300"></div>
+                        <div class="relative z-10 flex items-center gap-4">
+                            <div class="p-3 bg-amber-500/10 rounded-lg text-amber-500">
+                                <i data-lucide="graduation-cap" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <div class="font-bold text-white">BA - Sociology</div>
+                                <div class="text-xs text-neutral-400">Dr. BAMU University • 2017</div>
+                                <div class="text-xs text-amber-500/80 mt-1">Advanced SQL Certification</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
             </div>
-          </div>
 
-          <footer className="mt-12 border-t border-neutral-900 pt-8 text-center">
-            <p className="text-sm text-neutral-600">
-              © 2025 Mayur Kodgaonkar. Built with React & Tailwind.
-            </p>
-          </footer>
+            <footer class="mt-12 border-t border-neutral-900 pt-8 text-center">
+                <p class="text-sm text-neutral-600">
+                    © 2025 Mayur Kodgaonkar. Built with Tailwind & Magic.
+                </p>
+            </footer>
+
         </div>
-      </div>
     </div>
-  );
-}
+
+    <!-- SCRIPTS FOR INTERACTIVITY -->
+    <script>
+        // 1. Initialize Icons
+        lucide.createIcons();
+
+        // 2. Setup Overlay Logic
+        const overlay = document.getElementById('setup-overlay');
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+        const proceedBtn = document.getElementById('proceed-btn');
+        const progressContainer = document.getElementById('progress-container');
+        const messageEl = document.getElementById('setup-message');
+        const mainContent = document.getElementById('main-content');
+
+        const messages = [
+            "Compiling Career Data...",
+            "Aligning Skills with Business Impact...",
+            "Filtering out 'Boring Resume' noise...",
+            "Data Cleaned. Insights Ready."
+        ];
+
+        let progress = 0;
+        let messageIndex = 0;
+
+        const timer = setInterval(() => {
+            if (progress >= 100) {
+                clearInterval(timer);
+                progress = 100;
+                progressText.innerText = '100%';
+                progressBar.style.width = '100%';
+                
+                // Show Button
+                progressContainer.style.display = 'none';
+                messageEl.style.display = 'none';
+                proceedBtn.classList.remove('hidden');
+                proceedBtn.classList.add('animate-bounce-in'); // Custom class or just rely on CSS
+            } else {
+                // Slower increment: 80ms interval, 0.5-1.5% increment
+                const increment = Math.random() * 1 + 0.5;
+                progress = Math.min(progress + increment, 100);
+                progressBar.style.width = `${progress}%`;
+                progressText.innerText = `${Math.round(progress)}%`;
+
+                // Update Message
+                let newIndex = 0;
+                if (progress < 30) newIndex = 0;
+                else if (progress < 60) newIndex = 1;
+                else if (progress < 90) newIndex = 2;
+                else newIndex = 3;
+
+                if (newIndex !== messageIndex) {
+                    messageIndex = newIndex;
+                    messageEl.style.opacity = 0;
+                    setTimeout(() => {
+                        messageEl.innerText = messages[messageIndex];
+                        messageEl.style.opacity = 1;
+                    }, 300);
+                }
+            }
+        }, 80);
+
+        proceedBtn.addEventListener('click', () => {
+            overlay.classList.add('fade-out');
+            setTimeout(() => {
+                overlay.style.display = 'none';
+                mainContent.classList.remove('opacity-0');
+                mainContent.classList.add('fade-in');
+            }, 800);
+        });
+
+        // 3. Spotlight Effect
+        const cards = document.querySelectorAll('.spotlight-card');
+        cards.forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                const bg = card.querySelector('.spotlight-bg');
+                if(bg) {
+                    bg.style.background = `radial-gradient(600px circle at ${x}px ${y}px, rgba(251, 191, 36, 0.1), transparent 40%)`;
+                    bg.style.opacity = 1;
+                }
+            });
+
+            card.addEventListener('mouseleave', () => {
+                const bg = card.querySelector('.spotlight-bg');
+                if(bg) bg.style.opacity = 0;
+            });
+        });
+
+        // 4. Ripple Effect Logic
+        document.addEventListener('click', (e) => {
+            const ripple = document.createElement('div');
+            ripple.classList.add('ripple');
+            ripple.style.left = `${e.clientX}px`;
+            ripple.style.top = `${e.clientY}px`;
+            document.body.appendChild(ripple);
+            setTimeout(() => ripple.remove(), 600);
+        });
+
+        // 5. Expandable Job Logic
+        function toggleJob(element) {
+            // Reset others
+            document.querySelectorAll('.job-desc').forEach(el => {
+                if (el !== element.querySelector('.job-desc')) {
+                    el.classList.add('hidden');
+                    el.parentElement.classList.remove('bg-neutral-800/30', '-ml-4', 'pl-12', 'pr-4', 'py-4', 'rounded-r-xl', 'border-amber-500');
+                    el.parentElement.classList.add('border-neutral-800');
+                    el.parentElement.querySelector('.absolute').classList.replace('bg-amber-500', 'bg-neutral-600');
+                    el.parentElement.querySelector('.click-hint').classList.remove('hidden');
+                }
+            });
+
+            const desc = element.querySelector('.job-desc');
+            const dot = element.querySelector('.absolute');
+            const hint = element.querySelector('.click-hint');
+
+            if (desc.classList.contains('hidden')) {
+                desc.classList.remove('hidden');
+                element.classList.add('bg-neutral-800/30', '-ml-4', 'pl-12', 'pr-4', 'py-4', 'rounded-r-xl', 'border-amber-500');
+                element.classList.remove('border-neutral-800');
+                dot.classList.replace('bg-neutral-600', 'bg-amber-500');
+                hint.classList.add('hidden');
+            } else {
+                desc.classList.add('hidden');
+                element.classList.remove('bg-neutral-800/30', '-ml-4', 'pl-12', 'pr-4', 'py-4', 'rounded-r-xl', 'border-amber-500');
+                element.classList.add('border-neutral-800');
+                dot.classList.replace('bg-amber-500', 'bg-neutral-600');
+                hint.classList.remove('hidden');
+            }
+        }
+    </script>
+</body>
+</html>
